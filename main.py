@@ -153,9 +153,9 @@ def save_text():
                                 message = 'You will be Redirected to the App.')
             return
     else:
-        with open(file_save_path, mode = 'w') as file:
+        with open(file_save_path, mode = 'w') as new_file:
             text_to_write = user_text_area.get("1.0", "end")
-        file.write(text_to_write)
+        new_file.write(text_to_write)
         messagebox.showinfo(title = 'File Saved',
                             message = f'File Saved in:\n\n {file_save_path}')
         user_text_area.delete('1.0', 'end')
