@@ -2,6 +2,7 @@ from tkinter import messagebox
 from tkinter import filedialog
 import tkinter as tk
 from functools import partial
+import random
 
 #Constants
 SCREEN_BACKGROUND = '#D3F1DF'
@@ -16,12 +17,20 @@ SAVE_BUTTON_COLOR = '#5A6C57'
 RESET_TIMER_BUTTON_COLOR = '#4D55CC'
 INSTRUCTIONS_BUTTON_COLOR = '#497D74'
 START_BUTTON_COLOR = '#1F7D53'
+MOTIVATIONAL_BUTTON_COLOR = '#FF7043'
 
 #Global Variables
 difficulty = None
 mins = None
 seconds = 0
 countdown_id = None
+
+#Get Motivational Quotes
+try:
+    with open('motivational_quotes.txt', encoding = 'UTF-8') as file:
+        quotes_list = [quote.strip('\n') for quote in file.readlines()]
+except FileNotFoundError:
+    quotes_list = None
 
 #Screen
 root = tk.Tk()
@@ -172,6 +181,26 @@ save_me_button = tk.Button(root, text = 'Reset Timer', font = BUTTON_FONT, relie
                            border = 4, bg = RESET_TIMER_BUTTON_COLOR,
                            width = 12, command = reset_timer)
 save_me_button.grid(column = 1, row = 6, pady = 10)
+
+#Get Random Quote
+def get_quote():
+    if quotes_list is not None:
+        random_quote = random.choice(quotes_list)
+        messagebox.showinfo(title = 'Motivational Quote',
+                            message = random_quote)
+    else:
+        messagebox.showinfo(title = 'File Not Found',
+                            message = 'Motivational Quotes File Not Found. '
+                                      'Function  Unavailable at the Time.')
+
+#Motivational Quote Button
+motivational_quote_button = tk.Button(root, text = 'Motivational\n'
+                                                   'Quote', font = BUTTON_FONT,
+                                      relief = 'sunken',
+                           border = 4, bg = MOTIVATIONAL_BUTTON_COLOR,
+                           width = 12, command = get_quote)
+motivational_quote_button.grid(column = 1, row = 7, pady = 10)
+
 
 #Instructions Command (Show Instructions)
 def show_instructions():
