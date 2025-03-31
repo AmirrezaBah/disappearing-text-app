@@ -1,3 +1,4 @@
+from tkinter import messagebox
 import tkinter as tk
 
 #Constants
@@ -9,18 +10,24 @@ MEDIUM_BUTTON_COLOR = '#FFCF50'
 HARD_BUTTON_COLOR = '#B82132'
 INSANE_BUTTON_COLOR = '#99004C'
 BUTTON_FONT = ("Kristen ITC", 16, 'bold')
-
+SAVE_BUTTON_COLOR = '#5A6C57'
+RESET_TIMER_BUTTON_COLOR = '#4D55CC'
+INSTRUCTIONS_BUTTON_COLOR = '#497D74'
 
 #Screen
 root = tk.Tk()
 root.title('Disappearing Text App')
-root.config(height = 500, width = 900,
-            bg = SCREEN_BACKGROUND, pady = 30, padx = 30)
+root.config(height = 400, width = 800,
+            bg = SCREEN_BACKGROUND, pady = 10, padx = 10)
 
 #Text Area
 user_text_area = tk.Text(font = FONT, bg = TEXT_AREA_BACKGROUND,
-                         relief = 'ridge', border = 4)
-user_text_area.grid(column = 0, columnspan = 2, row = 1, rowspan = 4)
+                         relief = 'ridge', border = 4,
+                         width = 50, height = 10, padx = 20,
+                         pady = 20, wrap = 'word')
+user_text_area.insert('end', 'You Will be Typing Here')
+user_text_area.grid(column = 0, columnspan = 2, row = 1, rowspan = 5,
+                    padx = 10, pady = 10)
 
 #Timer Label
 timer_label = tk.Label(root, text = 'Time Left:', font = FONT,
@@ -32,26 +39,49 @@ timer_widget = tk.Label(root, text = '00:00', bg = SCREEN_BACKGROUND,
                         font = FONT, highlightthickness = 0)
 timer_widget.grid(column = 1, row = 0, sticky = 'w', padx = 120)
 
+#Difficulty Label
+difficulty_label = tk.Label(root, text = 'Difficulty:', bg = SCREEN_BACKGROUND,
+                        font = FONT, highlightthickness = 0)
+difficulty_label.grid(column = 2, row = 1, padx = 10, sticky = 'w')
+
 #Difficulty Buttons
-easy_button = tk.Button(root, text = 'Easy',font = BUTTON_FONT, relief = 'sunken',
+easy_button = tk.Button(root, text = 'Easy', font = BUTTON_FONT, relief = 'sunken',
                         border = 4, bg = EASY_BUTTON_COLOR,
                         width = 8)
-easy_button.grid(column = 2, row = 1, padx = 20)
+easy_button.grid(column = 2, row = 2, padx = 10)
 
-medium_button = tk.Button(root, text = 'Medium',font = BUTTON_FONT, relief = 'sunken',
+medium_button = tk.Button(root, text = 'Medium', font = BUTTON_FONT, relief = 'sunken',
                         border = 4, bg = MEDIUM_BUTTON_COLOR,
                         width = 8)
-medium_button.grid(column = 2, row = 2, padx = 20)
+medium_button.grid(column = 2, row = 3, padx = 10)
 
-hard_button = tk.Button(root, text = 'Hard',font = BUTTON_FONT, relief = 'sunken',
+hard_button = tk.Button(root, text = 'Hard', font = BUTTON_FONT, relief = 'sunken',
                         border = 4, bg = HARD_BUTTON_COLOR,
                         width = 8)
-hard_button.grid(column = 2, row = 3, padx = 20)
+hard_button.grid(column = 2, row = 4, padx = 10)
 
-insane_button = tk.Button(root, text = 'Insane',font = BUTTON_FONT, relief = 'sunken',
+insane_button = tk.Button(root, text = 'Insane', font = BUTTON_FONT, relief = 'sunken',
                         border = 4, bg = INSANE_BUTTON_COLOR,
                         width = 8)
-insane_button.grid(column = 2, row = 4, padx = 20)
+insane_button.grid(column = 2, row = 5, padx = 10)
+
+#Save Button
+save_button = tk.Button(root, text = 'Save', font = BUTTON_FONT, relief = 'sunken',
+                        border = 4, bg = SAVE_BUTTON_COLOR,
+                        width = 8)
+save_button.grid(column = 0, row = 6, pady = 10)
+
+#Save Me Button (Reset Timer)
+save_me_button = tk.Button(root, text = 'Reset Timer', font = BUTTON_FONT, relief = 'sunken',
+                           border = 4, bg = RESET_TIMER_BUTTON_COLOR,
+                           width = 12)
+save_me_button.grid(column = 1, row = 6, pady = 10)
+
+#Instructions button
+instructions_button = tk.Button(root, text = 'Instructions', font = BUTTON_FONT, relief = 'sunken',
+                                border = 4, bg = INSTRUCTIONS_BUTTON_COLOR,
+                                width = 10)
+instructions_button.grid(column = 0, row = 7, pady = 10)
 
 
 
