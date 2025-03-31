@@ -105,7 +105,8 @@ def finish_round():
     medium_button.config(state = 'normal')
     hard_button.config(state = 'normal')
     insane_button.config(state = 'normal')
-    instructions_button.config(state='normal')
+    instructions_button.config(state = 'normal')
+    start_button.config(state = 'normal')
     difficulty = None
     mins = None
     timer_widget.config(text = '0:00')
@@ -115,9 +116,10 @@ def finish_round():
 #Save Text Function
 def save_text():
     global countdown_id
-    root.after_cancel(countdown_id)
-    finish_round()
-    countdown_id = None
+    if countdown_id is not None:
+        root.after_cancel(countdown_id)
+        finish_round()
+        countdown_id = None
     file_save_path = filedialog.asksaveasfilename(defaultextension=".txt",
                                                   filetypes=[("Text Files", "*.txt"),
                                                              ("All Files", "*.*")])
@@ -157,10 +159,19 @@ save_button = tk.Button(root, text = 'Save', font = BUTTON_FONT, relief = 'sunke
                         width = 8, command = save_text)
 save_button.grid(column = 0, row = 6, pady = 10)
 
+#Reset Timer Function
+# noinspection PyUnusedLocal
+def reset_timer(event = None):
+    global countdown_id
+    root.after_cancel(countdown_id)
+    countdown_id = None
+    set_time(level = difficulty)
+    time_countdown()
+
 #Save Me Button (Reset Timer)
 save_me_button = tk.Button(root, text = 'Reset Timer', font = BUTTON_FONT, relief = 'sunken',
                            border = 4, bg = RESET_TIMER_BUTTON_COLOR,
-                           width = 12)
+                           width = 12, command = reset_timer)
 save_me_button.grid(column = 1, row = 6, pady = 10)
 
 #Instructions Command (Show Instructions)
@@ -195,6 +206,7 @@ def disable_buttons():
     hard_button.config(state = 'disabled')
     insane_button.config(state = 'disabled')
     instructions_button.config(state='disabled')
+    start_button.config(state = 'disabled')
 
 #Time Countdown Function
 def time_countdown():
@@ -236,4 +248,5 @@ start_button = tk.Button(root, text = 'Start', font = BUTTON_FONT, relief = 'sun
                                 width = 8, command = start_timer)
 start_button.grid(column = 2, row = 7, pady = 10)
 
+root.bind('<Key>', func = reset_timer)
 root.mainloop()
