@@ -1,4 +1,5 @@
 from tkinter import messagebox
+from tkinter import filedialog
 import tkinter as tk
 
 #Constants
@@ -65,10 +66,43 @@ insane_button = tk.Button(root, text = 'Insane', font = BUTTON_FONT, relief = 's
                         width = 8)
 insane_button.grid(column = 2, row = 5, padx = 10)
 
+#Save Text Function
+def save_text():
+    file_save_path = filedialog.asksaveasfilename(defaultextension=".txt",
+                                                  filetypes=[("Text Files", "*.txt"),
+                                                             ("All Files", "*.*")])
+    if file_save_path == '':
+        delete_file = messagebox.askyesno(title = 'Unsaved Text',
+                                          message = 'Save Unsuccessful. '
+                                                    'Do You Wish to Proceed? ')
+        if delete_file:
+            user_text_area.delete('1.0', 'end')
+            messagebox.showinfo(title = 'Text Deleted',
+                                message = 'Text Deleted Without Saving')
+        else:
+            messagebox.showinfo(title = 'Redirection',
+                                message = 'You will be Redirected to the App.')
+            return
+    else:
+        with open(file_save_path, mode = 'w') as file:
+            text_to_write = user_text_area.get("1.0", "end")
+            user_input = text_to_write.strip()
+            if not user_input:
+                messagebox.showinfo(title = 'No Text Found',
+                                    message = 'No Text Was Written. '
+                                              'You will be Redirected to the App.')
+                return
+            else:
+                file.write(text_to_write)
+                messagebox.showinfo(title = 'File Saved',
+                                    message = f'File Saved in:\n\n {file_save_path}')
+
+
+
 #Save Button
 save_button = tk.Button(root, text = 'Save', font = BUTTON_FONT, relief = 'sunken',
                         border = 4, bg = SAVE_BUTTON_COLOR,
-                        width = 8)
+                        width = 8, command = save_text)
 save_button.grid(column = 0, row = 6, pady = 10)
 
 #Save Me Button (Reset Timer)
