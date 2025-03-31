@@ -19,6 +19,9 @@ START_BUTTON_COLOR = '#1F7D53'
 
 #Global Variables
 difficulty = None
+mins = None
+seconds = 0
+countdown_id = None
 
 #Screen
 root = tk.Tk()
@@ -52,19 +55,27 @@ difficulty_label.grid(column = 2, row = 1, padx = 10, sticky = 'w')
 
 #Set Time Function
 def set_time(level):
-    global difficulty
+    global difficulty, mins, seconds
     if level == 'E':
         difficulty = 'Easy'
-        timer_widget.config(text = '6:00')
+        mins = 6
+        seconds = 0
+        timer_widget.config(text = f'{mins}:0{seconds}')
     elif level == 'M':
         difficulty = 'Medium'
-        timer_widget.config(text='3:00')
+        mins = 3
+        seconds = 0
+        timer_widget.config(text=f'{mins}:0{seconds}')
     elif level == 'H':
         difficulty = 'Hard'
-        timer_widget.config(text='1:00')
+        mins = 1
+        seconds = 0
+        timer_widget.config(text=f'{mins}:0{seconds}')
     else:
         difficulty = 'Insane'
-        timer_widget.config(text = '0:20')
+        mins = 0
+        seconds = 20
+        timer_widget.config(text = f'{mins}:{seconds}')
 
 #Difficulty Buttons
 easy_button = tk.Button(root, text = 'Easy', font = BUTTON_FONT, relief = 'sunken',
@@ -87,8 +98,26 @@ insane_button = tk.Button(root, text = 'Insane', font = BUTTON_FONT, relief = 's
                         width = 8, command = partial(set_time, 'I'))
 insane_button.grid(column = 2, row = 5, padx = 10)
 
+#Finish Round Function
+def finish_round():
+    global mins, seconds, difficulty
+    easy_button.config(state = 'normal')
+    medium_button.config(state = 'normal')
+    hard_button.config(state = 'normal')
+    insane_button.config(state = 'normal')
+    instructions_button.config(state='normal')
+    difficulty = None
+    mins = None
+    timer_widget.config(text = '0:00')
+    seconds = 0
+
+
 #Save Text Function
 def save_text():
+    global countdown_id
+    root.after_cancel(countdown_id)
+    finish_round()
+    countdown_id = None
     file_save_path = filedialog.asksaveasfilename(defaultextension=".txt",
                                                   filetypes=[("Text Files", "*.txt"),
                                                              ("All Files", "*.*")])
@@ -98,6 +127,7 @@ def save_text():
                                                     'Do You Wish to Proceed? ')
         if delete_file:
             user_text_area.delete('1.0', 'end')
+            user_text_area.insert('end', 'You Will be Typing Here')
             messagebox.showinfo(title = 'Text Deleted',
                                 message = 'Text Deleted Without Saving')
         else:
@@ -112,13 +142,14 @@ def save_text():
                 messagebox.showinfo(title = 'No Text Found',
                                     message = 'No Text Was Written. '
                                               'You will be Redirected to the App.')
+                user_text_area.insert('end', 'You Will be Typing Here')
                 return
             else:
                 file.write(text_to_write)
                 messagebox.showinfo(title = 'File Saved',
                                     message = f'File Saved in:\n\n {file_save_path}')
-
-
+                user_text_area.delete('1.0', 'end')
+                user_text_area.insert('end', 'You Will be Typing Here')
 
 #Save Button
 save_button = tk.Button(root, text = 'Save', font = BUTTON_FONT, relief = 'sunken',
@@ -165,6 +196,28 @@ def disable_buttons():
     insane_button.config(state = 'disabled')
     instructions_button.config(state='disabled')
 
+#Time Countdown Function
+def time_countdown():
+    global mins, seconds, countdown_id
+    if mins >= 0:
+        if mins == 0 and seconds == 0:
+            root.after_cancel(countdown_id)
+            finish_round()
+            save_text()
+            return
+        elif seconds > 0:
+            seconds -= 1
+            if seconds < 10:
+                timer_widget.config(text = f'{mins}:0{seconds}')
+            else:
+                timer_widget.config(text = f'{mins}:{seconds}')
+        elif seconds == 0:
+            mins -= 1
+            seconds = 59
+            timer_widget.config(text = f'{mins}:{seconds}')
+        countdown_id = root.after(ms = 1000, func = time_countdown)
+
+
 #Start Timer Function
 def start_timer():
     if difficulty is None:
@@ -174,6 +227,7 @@ def start_timer():
         user_text_area.delete('1.0', 'end')
         user_text_area.focus_set()
         disable_buttons()
+        time_countdown()
 
 
 #Start Button
@@ -181,9 +235,5 @@ start_button = tk.Button(root, text = 'Start', font = BUTTON_FONT, relief = 'sun
                                 border = 4, bg = START_BUTTON_COLOR,
                                 width = 8, command = start_timer)
 start_button.grid(column = 2, row = 7, pady = 10)
-
-
-
-
 
 root.mainloop()
