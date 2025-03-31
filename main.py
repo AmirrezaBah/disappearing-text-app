@@ -1,6 +1,7 @@
 from tkinter import messagebox
 from tkinter import filedialog
 import tkinter as tk
+from functools import partial
 
 #Constants
 SCREEN_BACKGROUND = '#D3F1DF'
@@ -14,6 +15,10 @@ BUTTON_FONT = ("Kristen ITC", 16, 'bold')
 SAVE_BUTTON_COLOR = '#5A6C57'
 RESET_TIMER_BUTTON_COLOR = '#4D55CC'
 INSTRUCTIONS_BUTTON_COLOR = '#497D74'
+START_BUTTON_COLOR = '#1F7D53'
+
+#Global Variables
+difficulty = None
 
 #Screen
 root = tk.Tk()
@@ -45,25 +50,41 @@ difficulty_label = tk.Label(root, text = 'Difficulty:', bg = SCREEN_BACKGROUND,
                         font = FONT, highlightthickness = 0)
 difficulty_label.grid(column = 2, row = 1, padx = 10, sticky = 'w')
 
+#Set Time Function
+def set_time(level):
+    global difficulty
+    if level == 'E':
+        difficulty = 'Easy'
+        timer_widget.config(text = '6:00')
+    elif level == 'M':
+        difficulty = 'Medium'
+        timer_widget.config(text='3:00')
+    elif level == 'H':
+        difficulty = 'Hard'
+        timer_widget.config(text='1:00')
+    else:
+        difficulty = 'Insane'
+        timer_widget.config(text = '0:20')
+
 #Difficulty Buttons
 easy_button = tk.Button(root, text = 'Easy', font = BUTTON_FONT, relief = 'sunken',
                         border = 4, bg = EASY_BUTTON_COLOR,
-                        width = 8)
+                        width = 8, command = partial(set_time, 'E'))
 easy_button.grid(column = 2, row = 2, padx = 10)
 
 medium_button = tk.Button(root, text = 'Medium', font = BUTTON_FONT, relief = 'sunken',
                         border = 4, bg = MEDIUM_BUTTON_COLOR,
-                        width = 8)
+                        width = 8, command = partial(set_time, 'M'))
 medium_button.grid(column = 2, row = 3, padx = 10)
 
 hard_button = tk.Button(root, text = 'Hard', font = BUTTON_FONT, relief = 'sunken',
                         border = 4, bg = HARD_BUTTON_COLOR,
-                        width = 8)
+                        width = 8, command = partial(set_time, 'H'))
 hard_button.grid(column = 2, row = 4, padx = 10)
 
 insane_button = tk.Button(root, text = 'Insane', font = BUTTON_FONT, relief = 'sunken',
                         border = 4, bg = INSANE_BUTTON_COLOR,
-                        width = 8)
+                        width = 8, command = partial(set_time, 'I'))
 insane_button.grid(column = 2, row = 5, padx = 10)
 
 #Save Text Function
@@ -116,13 +137,18 @@ def show_instructions():
     messagebox.showinfo(title = 'Instructions',
                         message = 'Welcome to the Disappearing Text Challenge!\n\n'
                                   'First, Please Choose a Difficulty Level.\n\n'
-                                  'On Easy, the Timer will be Set to 5 Mins, '
+                                  'On Easy, the Timer will be Set to 6 Mins, '
                                   'On Medium to 3 Mins, On Hard to 1 Min and '
                                   'On Insane to only 20 Seconds.\n\n'
                                   'After the timer Hits Zero, '
                                   'You Will Get a Prompt to Save Your Work '
                                   'and Then, Your Entire Text Will be Deleted! '
-                                  'Reset the Timer by Continuing to Type!\n\n'
+                                  'Reset the Timer by Continuing to Type or Simply '
+                                  'Pressing the Reset Timer Button!\n\n'
+                                  'After Choosing a Difficulty and Pressing the Start Button, '
+                                  'the Default Text Will be Deleted and '
+                                  'the Insertion Cursor Will be Automatically Placed in the '
+                                  'Text Area so that You Can Start Right Away!\n\n'
                                   'Good Luck!')
 
 #Instructions button
@@ -130,6 +156,31 @@ instructions_button = tk.Button(root, text = 'Instructions', font = BUTTON_FONT,
                                 border = 4, bg = INSTRUCTIONS_BUTTON_COLOR,
                                 width = 10, command = show_instructions)
 instructions_button.grid(column = 0, row = 7, pady = 10)
+
+#Disable Buttons Function
+def disable_buttons():
+    easy_button.config(state = 'disabled')
+    medium_button.config(state = 'disabled')
+    hard_button.config(state = 'disabled')
+    insane_button.config(state = 'disabled')
+    instructions_button.config(state='disabled')
+
+#Start Timer Function
+def start_timer():
+    if difficulty is None:
+        messagebox.showinfo(title = 'No Difficulty Chosen',
+                            message = 'Please Choose a Difficulty First.')
+    else:
+        user_text_area.delete('1.0', 'end')
+        user_text_area.focus_set()
+        disable_buttons()
+
+
+#Start Button
+start_button = tk.Button(root, text = 'Start', font = BUTTON_FONT, relief = 'sunken',
+                                border = 4, bg = START_BUTTON_COLOR,
+                                width = 8, command = start_timer)
+start_button.grid(column = 2, row = 7, pady = 10)
 
 
 
