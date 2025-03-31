@@ -120,6 +120,13 @@ def save_text():
         root.after_cancel(countdown_id)
         finish_round()
         countdown_id = None
+    user_input = user_text_area.get("1.0", "end").strip()
+    if not user_input:
+        messagebox.showinfo(title='No Text Found',
+                            message='No Text Was Written. '
+                                    'You will be Redirected to the App.')
+        user_text_area.insert('end', 'You Will be Typing Here')
+        return
     file_save_path = filedialog.asksaveasfilename(defaultextension=".txt",
                                                   filetypes=[("Text Files", "*.txt"),
                                                              ("All Files", "*.*")])
@@ -139,19 +146,11 @@ def save_text():
     else:
         with open(file_save_path, mode = 'w') as file:
             text_to_write = user_text_area.get("1.0", "end")
-            user_input = text_to_write.strip()
-            if not user_input:
-                messagebox.showinfo(title = 'No Text Found',
-                                    message = 'No Text Was Written. '
-                                              'You will be Redirected to the App.')
-                user_text_area.insert('end', 'You Will be Typing Here')
-                return
-            else:
-                file.write(text_to_write)
-                messagebox.showinfo(title = 'File Saved',
-                                    message = f'File Saved in:\n\n {file_save_path}')
-                user_text_area.delete('1.0', 'end')
-                user_text_area.insert('end', 'You Will be Typing Here')
+        file.write(text_to_write)
+        messagebox.showinfo(title = 'File Saved',
+                            message = f'File Saved in:\n\n {file_save_path}')
+        user_text_area.delete('1.0', 'end')
+        user_text_area.insert('end', 'You Will be Typing Here')
 
 #Save Button
 save_button = tk.Button(root, text = 'Save', font = BUTTON_FONT, relief = 'sunken',
