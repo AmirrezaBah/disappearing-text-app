@@ -77,10 +77,24 @@ save_me_button = tk.Button(root, text = 'Reset Timer', font = BUTTON_FONT, relie
                            width = 12)
 save_me_button.grid(column = 1, row = 6, pady = 10)
 
+#Instructions Command (Show Instructions)
+def show_instructions():
+    messagebox.showinfo(title = 'Instructions',
+                        message = 'Welcome to the Disappearing Text Challenge!\n\n'
+                                  'First, Please Choose a Difficulty Level.\n\n'
+                                  'On Easy, the Timer will be Set to 5 Mins, '
+                                  'On Medium to 3 Mins, On Hard to 1 Min and '
+                                  'On Insane to only 20 Seconds.\n\n'
+                                  'After the timer Hits Zero, '
+                                  'You Will Get a Prompt to Save Your Work '
+                                  'and Then, Your Entire Text Will be Deleted! '
+                                  'Reset the Timer by Continuing to Type!\n\n'
+                                  'Good Luck!')
+
 #Instructions button
 instructions_button = tk.Button(root, text = 'Instructions', font = BUTTON_FONT, relief = 'sunken',
                                 border = 4, bg = INSTRUCTIONS_BUTTON_COLOR,
-                                width = 10)
+                                width = 10, command = show_instructions)
 instructions_button.grid(column = 0, row = 7, pady = 10)
 
 
