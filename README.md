@@ -38,17 +38,17 @@ cd disappearing-text-app
 python main.py
 ```
 
-Launch the application from the repository root so it can locate `motivational_quotes.txt`. There is no pip installation step.
+The bundled `motivational_quotes.txt` is resolved relative to the script. There is no pip installation step.
 
 ## Usage
 
 1. Select a difficulty level.
 2. Click **Start** to clear the placeholder and begin a writing session.
-3. Continue typing or use **Reset Timer** during the session to reset the countdown (see the known limitation below).
+3. Continue typing or use **Reset Timer** during the session to reset the countdown.
 4. Click **Save** to stop the session and export your writing to a text file.
 5. When the countdown expires, the application opens a save dialog. If you cancel, you can choose whether to discard the text or keep it in the editor.
 
-Use **Instructions** to view the in-app guide and **Motivational Quote** to display a random quote.
+Use **Instructions** to view the in-app guide and **Motivational Quote** to display a random quote before or after a session.
 
 ### Difficulty settings
 
@@ -59,7 +59,7 @@ Use **Instructions** to view the in-app guide and **Motivational Quote** to disp
 | Hard | 1 minute |
 | Insane | 20 seconds |
 
-**Important:** Starting another session clears the editor. There is no automatic backup or recovery mechanism. Save important writing before beginning another session or closing the application.
+**Important:** Starting another session clears the editor after confirming any unsaved text. There is no automatic backup or recovery mechanism. Save important writing before beginning another session or closing the application.
 
 ## Project structure
 
@@ -71,17 +71,15 @@ Use **Instructions** to view the in-app guide and **Motivational Quote** to disp
 
 ## Implementation notes
 
-The interface is built with Tkinter widgets and the grid layout manager. The countdown is scheduled through `root.after()` and canceled through `root.after_cancel()`. Button commands and a root-level keyboard binding invoke callbacks, while module-level variables track the selected difficulty, countdown, and pending callback identifier. Export uses Tkinter's file dialog and Python's built-in file operations.
+The interface is built with Tkinter widgets and the grid layout manager. The countdown is scheduled through `root.after()` and canceled through `root.after_cancel()`. Button commands and a text-editor keyboard binding invoke callbacks, while module-level variables track the selected difficulty, countdown, and pending callback identifier. Export uses Tkinter's file dialog and Python's built-in file operations with UTF-8 encoding. A failed save leaves the editor content intact.
 
 ## Known limitations
 
-- Timer resets currently pass the stored difficulty name to a function that expects a single-letter code. As a result, resets fall through to the 20-second setting even when a longer duration was selected.
-- The root-level keyboard binding and manual reset button can invoke the reset function before a countdown is scheduled, potentially raising a Tkinter callback error. Select a difficulty and start the session before typing or using Reset Timer.
-- The countdown decrements immediately on starting or resetting, rather than waiting one second before the first decrement.
-- There is no autosave, undo-based recovery, or persistent session state. The save operation uses the platform's default text encoding.
+- There is no autosave, undo-based recovery, or persistent session state.
+- The countdown relies on Tkinter's event loop and is not a precision timer.
 - The interface specifies the Kristen ITC font; appearance may vary on systems where it is unavailable.
 
-These limitations are retained from the original implementation. The project is a small educational desktop application rather than a production writing tool.
+The project is a small educational desktop application rather than a production writing tool.
 
 ## Author
 
