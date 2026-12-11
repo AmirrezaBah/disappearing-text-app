@@ -175,9 +175,8 @@ def get_quote():
         messagebox.showinfo(title = 'Motivational Quote',
                             message = random_quote)
     else:
-        messagebox.showinfo(title = 'File Not Found',
-                            message = 'Motivational Quotes File Not Found. '
-                                      'Function  Unavailable at the Time.')
+        messagebox.showinfo(title = 'Quotes Unavailable',
+                            message = 'No motivational quotes are available.')
 
 #Motivational Quote Button
 motivational_quote_button = tk.Button(root, text = 'Motivational\n'
@@ -261,12 +260,18 @@ start_button = tk.Button(root, text = 'Start', font = BUTTON_FONT, relief = 'sun
 start_button.grid(column = 2, row = 7, pady = 10)
 
 def close_app():
+    global countdown_id
+    # Pause the timer while the confirmation dialog is open.
+    active = countdown_id is not None
+    if active:
+        root.after_cancel(countdown_id)
+        countdown_id = None
     text = editor_text()
     if text.strip() and text != PLACEHOLDER:
         if not messagebox.askyesno(title='Unsaved Text', message='Close the app and discard unsaved text?'):
+            if active:
+                countdown_id = root.after(1000, time_countdown)
             return
-    if countdown_id is not None:
-        finish_round()
     root.destroy()
 
 
