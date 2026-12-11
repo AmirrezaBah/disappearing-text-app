@@ -3,6 +3,7 @@ from tkinter import filedialog
 import tkinter as tk
 from functools import partial
 import random
+from pathlib import Path
 
 #Constants
 SCREEN_BACKGROUND = '#D3F1DF'
@@ -18,6 +19,8 @@ RESET_TIMER_BUTTON_COLOR = '#4D55CC'
 INSTRUCTIONS_BUTTON_COLOR = '#497D74'
 START_BUTTON_COLOR = '#1F7D53'
 MOTIVATIONAL_BUTTON_COLOR = '#FF7043'
+PLACEHOLDER = 'You Will be Typing Here'
+DURATIONS = {'E': 360, 'M': 180, 'H': 60, 'I': 20}
 
 #Global Variables
 difficulty = None
@@ -27,10 +30,11 @@ countdown_id = None
 
 #Get Motivational Quotes
 try:
-    with open('motivational_quotes.txt', encoding = 'UTF-8') as file:
-        quotes_list = [quote.strip('\n') for quote in file.readlines()]
-except FileNotFoundError:
-    quotes_list = None
+    quotes_path = Path(__file__).with_name('motivational_quotes.txt')
+    with quotes_path.open(encoding='utf-8') as file:
+        quotes_list = [quote.strip() for quote in file if quote.strip()]
+except (OSError, UnicodeError):
+    quotes_list = []
 
 #Screen
 root = tk.Tk()
@@ -43,7 +47,7 @@ user_text_area = tk.Text(font = FONT, bg = TEXT_AREA_BACKGROUND,
                          relief = 'ridge', border = 4,
                          width = 50, height = 10, padx = 20,
                          pady = 20, wrap = 'word')
-user_text_area.insert('end', 'You Will be Typing Here')
+user_text_area.insert('end', PLACEHOLDER)
 user_text_area.grid(column = 0, columnspan = 2, row = 1, rowspan = 5,
                     padx = 10, pady = 10)
 
@@ -65,26 +69,9 @@ difficulty_label.grid(column = 2, row = 1, padx = 10, sticky = 'w')
 #Set Time Function
 def set_time(level):
     global difficulty, mins, seconds
-    if level == 'E':
-        difficulty = 'Easy'
-        mins = 6
-        seconds = 0
-        timer_widget.config(text = f'{mins}:0{seconds}')
-    elif level == 'M':
-        difficulty = 'Medium'
-        mins = 3
-        seconds = 0
-        timer_widget.config(text=f'{mins}:0{seconds}')
-    elif level == 'H':
-        difficulty = 'Hard'
-        mins = 1
-        seconds = 0
-        timer_widget.config(text=f'{mins}:0{seconds}')
-    else:
-        difficulty = 'Insane'
-        mins = 0
-        seconds = 20
-        timer_widget.config(text = f'{mins}:{seconds}')
+    difficulty = level
+    mins, seconds = divmod(DURATIONS[level], 60)
+    timer_widget.config(text=f'{mins}:{seconds:02d}')
 
 #Difficulty Buttons
 easy_button = tk.Button(root, text = 'Easy', font = BUTTON_FONT, relief = 'sunken',
@@ -109,57 +96,56 @@ insane_button.grid(column = 2, row = 5, padx = 10)
 
 #Finish Round Function
 def finish_round():
-    global mins, seconds, difficulty
-    easy_button.config(state = 'normal')
-    medium_button.config(state = 'normal')
-    hard_button.config(state = 'normal')
-    insane_button.config(state = 'normal')
-    instructions_button.config(state = 'normal')
-    start_button.config(state = 'normal')
+    global mins, seconds, difficulty, countdown_id
+    if countdown_id is not None:
+        root.after_cancel(countdown_id)
+        countdown_id = None
+    easy_button.config(state='normal')
+    medium_button.config(state='normal')
+    hard_button.config(state='normal')
+    insane_button.config(state='normal')
+    instructions_button.config(state='normal')
+    motivational_quote_button.config(state='normal')
+    start_button.config(state='normal')
+    save_me_button.config(state='disabled')
     difficulty = None
     mins = None
-    timer_widget.config(text = '0:00')
     seconds = 0
+    timer_widget.config(text='0:00')
+
+
+def editor_text():
+    return user_text_area.get('1.0', 'end-1c')
+
+
+def clear_text():
+    user_text_area.delete('1.0', 'end')
+    user_text_area.insert('end', PLACEHOLDER)
 
 
 #Save Text Function
 def save_text():
-    global countdown_id
     if countdown_id is not None:
-        root.after_cancel(countdown_id)
         finish_round()
-        countdown_id = None
-    user_input = user_text_area.get("1.0", "end").strip()
-    if not user_input:
-        messagebox.showinfo(title='No Text Found',
-                            message='No Text Was Written. '
-                                    'You will be Redirected to the App.')
-        user_text_area.insert('end', 'You Will be Typing Here')
+    text_to_write = editor_text()
+    if not text_to_write.strip() or text_to_write == PLACEHOLDER:
+        messagebox.showinfo(title='No Text Found', message='No text was written.')
+        clear_text()
         return
-    file_save_path = filedialog.asksaveasfilename(defaultextension=".txt",
-                                                  filetypes=[("Text Files", "*.txt"),
-                                                             ("All Files", "*.*")])
-    if file_save_path == '':
-        delete_file = messagebox.askyesno(title = 'Unsaved Text',
-                                          message = 'Save Unsuccessful. '
-                                                    'Do You Wish to Proceed? ')
-        if delete_file:
-            user_text_area.delete('1.0', 'end')
-            user_text_area.insert('end', 'You Will be Typing Here')
-            messagebox.showinfo(title = 'Text Deleted',
-                                message = 'Text Deleted Without Saving')
-        else:
-            messagebox.showinfo(title = 'Redirection',
-                                message = 'You will be Redirected to the App.')
-            return
-    else:
-        with open(file_save_path, mode = 'w') as new_file:
-            text_to_write = user_text_area.get("1.0", "end")
-        new_file.write(text_to_write)
-        messagebox.showinfo(title = 'File Saved',
-                            message = f'File Saved in:\n\n {file_save_path}')
-        user_text_area.delete('1.0', 'end')
-        user_text_area.insert('end', 'You Will be Typing Here')
+    file_save_path = filedialog.asksaveasfilename(
+        defaultextension='.txt', filetypes=[('Text Files', '*.txt'), ('All Files', '*.*')])
+    if not file_save_path:
+        if messagebox.askyesno(title='Unsaved Text', message='Discard your unsaved text?'):
+            clear_text()
+        return
+    try:
+        with open(file_save_path, mode='w', encoding='utf-8') as new_file:
+            new_file.write(text_to_write)
+    except OSError as error:
+        messagebox.showerror(title='Save Failed', message=f'Your text was not deleted.\n{error}')
+        return
+    messagebox.showinfo(title='File Saved', message=f'File saved in:\n{file_save_path}')
+    clear_text()
 
 #Save Button
 save_button = tk.Button(root, text = 'Save', font = BUTTON_FONT, relief = 'sunken',
@@ -168,23 +154,23 @@ save_button = tk.Button(root, text = 'Save', font = BUTTON_FONT, relief = 'sunke
 save_button.grid(column = 0, row = 6, pady = 10)
 
 #Reset Timer Function
-# noinspection PyUnusedLocal
-def reset_timer(event = None):
+def reset_timer(event=None):
     global countdown_id
+    if countdown_id is None or difficulty is None:
+        return
     root.after_cancel(countdown_id)
-    countdown_id = None
-    set_time(level = difficulty)
-    time_countdown()
+    set_time(difficulty)
+    countdown_id = root.after(1000, time_countdown)
 
 #Save Me Button (Reset Timer)
 save_me_button = tk.Button(root, text = 'Reset Timer', font = BUTTON_FONT, relief = 'sunken',
                            border = 4, bg = RESET_TIMER_BUTTON_COLOR,
-                           width = 12, command = reset_timer)
+                           width = 12, command = reset_timer, state='disabled')
 save_me_button.grid(column = 1, row = 6, pady = 10)
 
 #Get Random Quote
 def get_quote():
-    if quotes_list is not None:
+    if quotes_list:
         random_quote = random.choice(quotes_list)
         messagebox.showinfo(title = 'Motivational Quote',
                             message = random_quote)
@@ -210,9 +196,8 @@ def show_instructions():
                                   'On Easy, the Timer will be Set to 6 Mins, '
                                   'On Medium to 3 Mins, On Hard to 1 Min and '
                                   'On Insane to only 20 Seconds.\n\n'
-                                  'After the timer Hits Zero, '
-                                  'You Will Get a Prompt to Save Your Work '
-                                  'and Then, Your Entire Text Will be Deleted! '
+                                  'When the timer reaches zero, you will be prompted to save your work. '
+                                  'If you cancel, you can discard or keep your text. '
                                   'Reset the Timer by Continuing to Type or Simply '
                                   'Pressing the Reset Timer Button!\n\n'
                                   'After Choosing a Difficulty and Pressing the Start Button, '
@@ -235,40 +220,39 @@ def disable_buttons():
     insane_button.config(state = 'disabled')
     instructions_button.config(state='disabled')
     start_button.config(state = 'disabled')
+    motivational_quote_button.config(state='disabled')
+    save_me_button.config(state='normal')
 
 #Time Countdown Function
 def time_countdown():
     global mins, seconds, countdown_id
-    if mins >= 0:
-        if mins == 0 and seconds == 0:
-            root.after_cancel(countdown_id)
-            finish_round()
-            save_text()
-            return
-        elif seconds > 0:
-            seconds -= 1
-            if seconds < 10:
-                timer_widget.config(text = f'{mins}:0{seconds}')
-            else:
-                timer_widget.config(text = f'{mins}:{seconds}')
-        elif seconds == 0:
-            mins -= 1
-            seconds = 59
-            timer_widget.config(text = f'{mins}:{seconds}')
-        countdown_id = root.after(ms = 1000, func = time_countdown)
+    countdown_id = None
+    remaining = mins * 60 + seconds - 1
+    mins, seconds = divmod(max(remaining, 0), 60)
+    timer_widget.config(text=f'{mins}:{seconds:02d}')
+    if remaining <= 0:
+        finish_round()
+        save_text()
+    else:
+        countdown_id = root.after(1000, time_countdown)
 
 
 #Start Timer Function
 def start_timer():
+    global countdown_id
     if difficulty is None:
-        messagebox.showinfo(title = 'No Difficulty Chosen',
-                            message = 'Please Choose a Difficulty First.')
-    else:
-        user_text_area.delete('1.0', 'end')
-        user_text_area.focus_set()
-        disable_buttons()
-        time_countdown()
-
+        messagebox.showinfo(title='No Difficulty Chosen', message='Please choose a difficulty first.')
+        return
+    if countdown_id is not None:
+        return
+    text = editor_text()
+    if text.strip() and text != PLACEHOLDER:
+        if not messagebox.askyesno(title='Unsaved Text', message='Start a new round and discard the current text?'):
+            return
+    user_text_area.delete('1.0', 'end')
+    user_text_area.focus_set()
+    disable_buttons()
+    countdown_id = root.after(1000, time_countdown)
 
 #Start Button
 start_button = tk.Button(root, text = 'Start', font = BUTTON_FONT, relief = 'sunken',
@@ -276,5 +260,16 @@ start_button = tk.Button(root, text = 'Start', font = BUTTON_FONT, relief = 'sun
                                 width = 8, command = start_timer)
 start_button.grid(column = 2, row = 7, pady = 10)
 
-root.bind('<Key>', func = reset_timer)
+def close_app():
+    text = editor_text()
+    if text.strip() and text != PLACEHOLDER:
+        if not messagebox.askyesno(title='Unsaved Text', message='Close the app and discard unsaved text?'):
+            return
+    if countdown_id is not None:
+        finish_round()
+    root.destroy()
+
+
+user_text_area.bind('<Key>', func=reset_timer)
+root.protocol('WM_DELETE_WINDOW', close_app)
 root.mainloop()
